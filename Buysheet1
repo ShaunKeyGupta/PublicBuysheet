@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold Standard - Interactive Buy Sheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .table-input {
+            @apply w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5;
+        }
+        .table-output {
+            @apply w-full bg-gray-100 text-gray-700 text-sm rounded-lg block p-2.5 text-center font-medium;
+        }
+        .remove-btn {
+            @apply text-red-500 hover:text-red-700 transition-colors;
+        }
+        .action-btn {
+            @apply bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105;
+        }
+        .print-btn {
+            @apply bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105;
+        }
+        .summary-value {
+            @apply text-2xl font-bold text-gray-800;
+        }
+        .grand-total {
+            @apply text-4xl font-extrabold text-green-600;
+        }
+        .card {
+            @apply bg-white p-6 rounded-2xl shadow-lg border border-gray-200;
+        }
+        h2 {
+            @apply text-2xl font-bold text-gray-800 mb-4 border-b-2 border-blue-500 pb-2;
+        }
+        th {
+            @apply px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider;
+        }
+        td {
+            @apply px-2 py-2 align-middle;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #e5e7eb;
+            }
+            .table-input, .table-output {
+                border: none;
+                background-color: transparent;
+            }
+             .table-input {
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+                padding: 0;
+            }
+            .table-output {
+                 text-align: left;
+            }
+            body {
+                padding: 0;
+                margin: 20px;
+            }
+            .grand-total-card {
+                background-color: #f0fdf4 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-4xl mx-auto space-y-8">
+        <!-- Header -->
+        <div class="card">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Gold Standard Buyers</h1>
+                    <p class="text-md text-gray-500">Transparent Offer Calculator</p>
+                    <div class="mt-2 text-sm text-gray-600">
+                        <p class="font-semibold">Gold Standard Auctions</p>
+                        <p>Phone: 972-800-6456</p>
+                        <p>Email: support@bidgoldstandard.com</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full sm:w-auto">
+                    <input type="text" placeholder="Customer Name" class="table-input">
+                    <input type="text" placeholder="Representative Name" class="table-input">
+                    <input type="date" id="currentDate" class="table-input">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Live Market Prices -->
+        <div class="card">
+            <h2>Live Market Prices</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <label class="block text-sm font-medium text-yellow-800">Gold Spot (per Troy Oz)</label>
+                    <input type="number" id="goldSpot" value="2350.50" class="table-input mt-1">
+                    <div class="mt-2 text-sm text-yellow-700">Price per Gram: <span id="goldPerGram" class="font-bold">$0.00</span></div>
+                </div>
+                <div class="bg-gray-200 p-4 rounded-lg border border-gray-300">
+                    <label class="block text-sm font-medium text-gray-800">Silver Spot (per Troy Oz)</label>
+                    <input type="number" id="silverSpot" value="29.80" class="table-input mt-1">
+                    <div class="mt-2 text-sm text-gray-700">Price per Gram: <span id="silverPerGram" class="font-bold">$0.00</span></div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <label class="block text-sm font-medium text-blue-800">Platinum Spot (per Troy Oz)</label>
+                    <input type="number" id="platinumSpot" value="1050.00" class="table-input mt-1">
+                    <div class="mt-2 text-sm text-blue-700">Price per Gram: <span id="platinumPerGram" class="font-bold">$0.00</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Precious Metals Calculator -->
+        <div class="card">
+            <h2>Precious Metals (Jewelry, Scrap, Bullion)</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Weight (g)</th>
+                            <th>Purity</th>
+                            <th>Metal</th>
+                            <th class="text-center">Gross Melt Value</th>
+                            <th>Payout %</th>
+                            <th class="text-center">Customer Offer</th>
+                            <th class="no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="metalsTableBody"></tbody>
+                </table>
+            </div>
+            <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                <strong>A Note on Transparency:</strong> To provide you with an accurate cash offer, our Gross Melt Value calculation for gold and silver includes a 5% buffer to cover the essential costs of melting, refining, and converting physical metal back into its pure form. This ensures we can offer you a fair and immediate payout.
+            </div>
+            <div class="mt-4 no-print">
+                <button onclick="addMetalRow()" class="action-btn">Add Metal Item</button>
+            </div>
+        </div>
+
+        <!-- Section 3: Collectibles & Numismatics Calculator -->
+        <div class="card">
+            <h2>Collectibles (Numismatic Coins, etc.)</h2>
+             <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Quantity</th>
+                            <th>Condition</th>
+                            <th class="text-center">Total Market Value</th>
+                            <th>Payout %</th>
+                            <th class="text-center">Customer Offer</th>
+                            <th class="no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="collectiblesTableBody"></tbody>
+                </table>
+            </div>
+            <div class="mt-4 no-print">
+                <button onclick="addCollectibleRow()" class="action-btn">Add Collectible Item</button>
+            </div>
+        </div>
+
+        <!-- Section 4: Grand Total Offer -->
+        <div class="card bg-green-50 border-green-200 grand-total-card">
+            <h2 class="border-green-500">Grand Total Offer</h2>
+            <div class="flex flex-col md:flex-row justify-around items-center text-center gap-8 p-6">
+                <div>
+                    <p class="text-lg font-medium text-gray-600">Precious Metals Total</p>
+                    <p id="metalsTotal" class="summary-value">$0.00</p>
+                </div>
+                <div class="text-3xl font-light text-gray-400">+</div>
+                <div>
+                    <p class="text-lg font-medium text-gray-600">Collectibles Total</p>
+                    <p id="collectiblesTotal" class="summary-value">$0.00</p>
+                </div>
+                 <div class="text-3xl font-light text-gray-400">=</div>
+                <div>
+                    <p class="text-xl font-bold text-green-800">TOTAL CASH OFFER</p>
+                    <p id="grandTotal" class="grand-total">$0.00</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Print Button -->
+        <div class="text-center no-print">
+            <button onclick="window.print()" class="print-btn">Print Offer to PDF</button>
+        </div>
+
+        <!-- Grand Slam Offer Section -->
+        <div class="card border-t-4 border-yellow-400">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-gray-800 border-yellow-500">The Gold Standard Guarantee</h2>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">We built our business on trust. We believe in transparent appraisals and providing the highest possible payout. That's our promise to you.</p>
+            </div>
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                <div class="flex items-start">
+                    <svg class="h-12 w-12 text-green-500 flex-shrink-0 mr-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <div>
+                        <h3 class="text-lg font-semibold">Highest Payout Guarantee</h3>
+                        <p class="mt-1 text-gray-600">Bring us a valid, written offer from any licensed local competitor. We will beat it by 5%. If we can't, **we'll give you a 1oz American Silver Eagle for your time.**</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <svg class="h-12 w-12 text-green-500 flex-shrink-0 mr-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                    <div>
+                        <h3 class="text-lg font-semibold">Refer a Friend, Get Paid</h3>
+                        <p class="mt-1 text-gray-600">Happy with your offer? Refer a friend or family member to us. If they complete a transaction, we'll give you a cash bonus as a thank you. Ask your representative for details!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const TROY_OUNCE_IN_GRAMS = 31.1035;
+        const REFINEMENT_BUFFER = 0.95; // 5% buffer
+
+        const purityValues = {
+            "10K": 0.417, "14K": 0.583, "18K": 0.750, "22K": 0.916, "24K": 0.999,
+            ".999 Fine": 0.999, ".925 Sterling": 0.925, ".900 Coin": 0.900, ".800 Coin": 0.800,
+            "Platinum .950": 0.950, "Platinum .900": 0.900,
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentDate').valueAsDate = new Date();
+            ['goldSpot', 'silverSpot', 'platinumSpot'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateAllCalculations);
+            });
+            addMetalRow('14K Gold Chains', 25.0, '14K', 'Gold', 85);
+            addMetalRow('Sterling Silver Flatware', 150.0, '.925 Sterling', 'Silver', 80);
+            addCollectibleRow('1921 Morgan Silver Dollar', 10, 'AU', 28.00, 70);
+            updateAllCalculations();
+        });
+
+        function updateAllCalculations() {
+            updateSpotPrices();
+            calculateAllRows();
+        }
+
+        function updateSpotPrices() {
+            const goldSpot = parseFloat(document.getElementById('goldSpot').value) || 0;
+            const silverSpot = parseFloat(document.getElementById('silverSpot').value) || 0;
+            const platinumSpot = parseFloat(document.getElementById('platinumSpot').value) || 0;
+
+            document.getElementById('goldPerGram').textContent = `$${(goldSpot / TROY_OUNCE_IN_GRAMS).toFixed(2)}`;
+            document.getElementById('silverPerGram').textContent = `$${(silverSpot / TROY_OUNCE_IN_GRAMS).toFixed(2)}`;
+            document.getElementById('platinumPerGram').textContent = `$${(platinumSpot / TROY_OUNCE_IN_GRAMS).toFixed(2)}`;
+        }
+        
+        function addMetalRow(desc = '', weight = '', purityKey = '14K', metal = 'Gold', payout = 85) {
+            const tableBody = document.getElementById('metalsTableBody');
+            const row = tableBody.insertRow();
+            row.className = 'metal-row border-b border-gray-200 bg-white hover:bg-gray-50';
+            
+            let purityOptions = Object.keys(purityValues).map(key => `<option value="${key}" ${key === purityKey ? 'selected' : ''}>${key}</option>`).join('');
+            const metalOptions = ['Gold', 'Silver', 'Platinum'].map(m => `<option value="${m}" ${m === metal ? 'selected' : ''}>${m}</option>`).join('');
+
+            row.innerHTML = `
+                <td><input type="text" value="${desc}" placeholder="Item Description" class="table-input description"></td>
+                <td><input type="number" value="${weight}" placeholder="g" class="table-input weight" style="width: 80px;"></td>
+                <td><select class="table-input purity">${purityOptions}</select></td>
+                <td><select class="table-input metal">${metalOptions}</select></td>
+                <td><div class="table-output gross-value">$0.00</div></td>
+                <td><input type="number" value="${payout}" class="table-input payout" style="width: 80px;"></td>
+                <td><div class="table-output offer font-bold">$0.00</div></td>
+                <td class="no-print"><button onclick="removeRow(this)" class="remove-btn p-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button></td>
+            `;
+            row.querySelectorAll('input, select').forEach(el => el.addEventListener('input', updateAllCalculations));
+        }
+
+        function addCollectibleRow(desc = '', qty = '', cond = '', fmv = '', payout = 70) {
+            const tableBody = document.getElementById('collectiblesTableBody');
+            const row = tableBody.insertRow();
+            row.className = 'collectible-row border-b border-gray-200 bg-white hover:bg-gray-50';
+
+            row.innerHTML = `
+                <td><input type="text" value="${desc}" placeholder="Item Description" class="table-input description"></td>
+                <td><input type="number" value="${qty}" placeholder="qty" class="table-input quantity" style="width: 80px;"></td>
+                <td><input type="text" value="${cond}" placeholder="Condition" class="table-input condition"></td>
+                <td><input type="number" value="${fmv}" placeholder="$" class="table-input fmv" style="width: 100px;"></td>
+                <td><input type="number" value="${payout}" class="table-input payout" style="width: 80px;"></td>
+                <td><div class="table-output offer font-bold">$0.00</div></td>
+                <td class="no-print"><button onclick="removeRow(this)" class="remove-btn p-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button></td>
+            `;
+            row.querySelectorAll('input').forEach(el => el.addEventListener('input', updateAllCalculations));
+        }
+
+        function removeRow(button) {
+            button.closest('tr').remove();
+            updateAllCalculations();
+        }
+
+        function calculateAllRows() {
+            // Metals
+            document.querySelectorAll('.metal-row').forEach(row => {
+                const weight = parseFloat(row.querySelector('.weight').value) || 0;
+                const purityKey = row.querySelector('.purity').value;
+                const purityValue = purityValues[purityKey] || 0;
+                const metalType = row.querySelector('.metal').value;
+                const payoutPercent = parseFloat(row.querySelector('.payout').value) || 0;
+
+                const fineWeight = weight * purityValue;
+                
+                let spotPerGram = 0;
+                let buffer = 1; // No buffer for platinum
+                if (metalType === 'Gold') {
+                    spotPerGram = (parseFloat(document.getElementById('goldSpot').value) || 0) / TROY_OUNCE_IN_GRAMS;
+                    buffer = REFINEMENT_BUFFER;
+                } else if (metalType === 'Silver') {
+                    spotPerGram = (parseFloat(document.getElementById('silverSpot').value) || 0) / TROY_OUNCE_IN_GRAMS;
+                    buffer = REFINEMENT_BUFFER;
+                } else if (metalType === 'Platinum') {
+                    spotPerGram = (parseFloat(document.getElementById('platinumSpot').value) || 0) / TROY_OUNCE_IN_GRAMS;
+                }
+
+                const grossValue = fineWeight * spotPerGram * buffer;
+                row.querySelector('.gross-value').textContent = `$${(fineWeight * spotPerGram).toFixed(2)}`;
+
+                const offer = grossValue * (payoutPercent / 100);
+                row.querySelector('.offer').textContent = `$${offer.toFixed(2)}`;
+            });
+
+            // Collectibles
+            document.querySelectorAll('.collectible-row').forEach(row => {
+                const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+                const fmv = parseFloat(row.querySelector('.fmv').value) || 0;
+                const payoutPercent = parseFloat(row.querySelector('.payout').value) || 0;
+
+                const totalFmv = quantity * fmv;
+                // For collectibles, the 'Total Market Value' is now the input, and the offer is calculated from it.
+                // The structure was simplified to remove the intermediate Total FMV display column.
+                const offer = totalFmv * (payoutPercent / 100);
+                row.querySelector('.offer').textContent = `$${offer.toFixed(2)}`;
+            });
+            updateGrandTotal();
+        }
+
+        function updateGrandTotal() {
+            let metalsTotal = 0;
+            document.querySelectorAll('.metal-row .offer').forEach(el => {
+                metalsTotal += parseFloat(el.textContent.replace('$', '')) || 0;
+            });
+            document.getElementById('metalsTotal').textContent = `$${metalsTotal.toFixed(2)}`;
+
+            let collectiblesTotal = 0;
+            document.querySelectorAll('.collectible-row .offer').forEach(el => {
+                collectiblesTotal += parseFloat(el.textContent.replace('$', '')) || 0;
+            });
+            document.getElementById('collectiblesTotal').textContent = `$${collectiblesTotal.toFixed(2)}`;
+
+            const grandTotal = metalsTotal + collectiblesTotal;
+            document.getElementById('grandTotal').textContent = `$${grandTotal.toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>
