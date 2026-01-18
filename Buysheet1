@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gold Standard - Interactive Buy Sheet</title>
+    <title>Gold Standard Buyers - All-in-One Buyers App</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -22,6 +22,9 @@
         .action-btn {
             @apply bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105;
         }
+        .secondary-btn {
+            @apply bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg border border-gray-300 transition-transform transform hover:scale-105;
+        }
         .print-btn {
             @apply bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105;
         }
@@ -33,6 +36,15 @@
         }
         .card {
             @apply bg-white p-6 rounded-2xl shadow-lg border border-gray-200;
+        }
+        .nav-btn {
+            @apply px-4 py-2 rounded-full text-sm font-semibold border border-transparent transition-colors;
+        }
+        .nav-btn.active {
+            @apply bg-blue-600 text-white shadow;
+        }
+        .nav-btn.inactive {
+            @apply bg-gray-100 text-gray-600 hover:bg-gray-200;
         }
         h2 {
             @apply text-2xl font-bold text-gray-800 mb-4 border-b-2 border-blue-500 pb-2;
@@ -61,14 +73,14 @@
                 border: none;
                 background-color: transparent;
             }
-             .table-input {
+            .table-input {
                 -webkit-appearance: none;
                 -moz-appearance: none;
                 appearance: none;
                 padding: 0;
             }
             .table-output {
-                 text-align: left;
+                text-align: left;
             }
             body {
                 padding: 0;
@@ -82,128 +94,244 @@
 </head>
 <body class="bg-gray-100 p-4 sm:p-6 md:p-8">
 
-    <div class="max-w-4xl mx-auto space-y-8">
-        <!-- Header -->
+    <div class="max-w-6xl mx-auto space-y-8">
         <div class="card">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Gold Standard Buyers</h1>
-                    <p class="text-md text-gray-500">Transparent Offer Calculator</p>
-                    <div class="mt-2 text-sm text-gray-600">
+                    <h1 class="text-3xl font-bold text-gray-900">Gold Standard Buyers App</h1>
+                    <p class="text-md text-gray-500">All-in-One Calculator, Deal Summary, and CRM Push</p>
+                    <div class="mt-3 text-sm text-gray-600">
                         <p class="font-semibold">Gold Standard Auctions</p>
                         <p>Phone: 972-800-6456</p>
                         <p>Email: support@bidgoldstandard.com</p>
+                        <p class="text-xs text-gray-500 mt-1">Last updated: <span id="lastUpdated">--</span></p>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full sm:w-auto">
-                    <input type="text" placeholder="Customer Name" class="table-input">
-                    <input type="text" placeholder="Representative Name" class="table-input">
+                <div class="flex flex-wrap gap-3 no-print">
+                    <button class="nav-btn active" data-page="calculator">Calculator</button>
+                    <button class="nav-btn inactive" data-page="summary">Deal Summary</button>
+                    <button class="nav-btn inactive" data-page="crm">Zoho CRM</button>
+                </div>
+            </div>
+        </div>
+
+        <section id="page-calculator" class="space-y-8">
+            <div class="card">
+                <h2>Buyer & Deal Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <input type="text" id="customerName" placeholder="Customer Name" class="table-input">
+                    <input type="text" id="customerEmail" placeholder="Customer Email" class="table-input">
+                    <input type="text" id="customerPhone" placeholder="Customer Phone" class="table-input">
+                    <input type="text" id="representativeName" placeholder="Representative Name" class="table-input">
+                    <input type="text" id="storeLocation" placeholder="Store/Location" class="table-input">
                     <input type="date" id="currentDate" class="table-input">
                 </div>
+                <div class="mt-4 flex flex-wrap gap-3 no-print">
+                    <button class="secondary-btn" onclick="saveDraft()">Save Draft</button>
+                    <button class="secondary-btn" onclick="loadDraft()">Load Draft</button>
+                    <button class="secondary-btn" onclick="clearDraft()">Clear Draft</button>
+                </div>
             </div>
-        </div>
 
-        <!-- Section 1: Live Market Prices -->
-        <div class="card">
-            <h2>Live Market Prices</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-                    <label class="block text-sm font-medium text-yellow-800">Gold Spot (per Troy Oz)</label>
-                    <input type="number" id="goldSpot" value="2350.50" class="table-input mt-1">
-                    <div class="mt-2 text-sm text-yellow-700">Price per Gram: <span id="goldPerGram" class="font-bold">$0.00</span></div>
-                </div>
-                <div class="bg-gray-200 p-4 rounded-lg border border-gray-300">
-                    <label class="block text-sm font-medium text-gray-800">Silver Spot (per Troy Oz)</label>
-                    <input type="number" id="silverSpot" value="29.80" class="table-input mt-1">
-                    <div class="mt-2 text-sm text-gray-700">Price per Gram: <span id="silverPerGram" class="font-bold">$0.00</span></div>
-                </div>
-                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                    <label class="block text-sm font-medium text-blue-800">Platinum Spot (per Troy Oz)</label>
-                    <input type="number" id="platinumSpot" value="1050.00" class="table-input mt-1">
-                    <div class="mt-2 text-sm text-blue-700">Price per Gram: <span id="platinumPerGram" class="font-bold">$0.00</span></div>
+            <div class="card">
+                <h2>Live Market Prices</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <label class="block text-sm font-medium text-yellow-800">Gold Spot (per Troy Oz)</label>
+                        <input type="number" id="goldSpot" value="2350.50" class="table-input mt-1">
+                        <div class="mt-2 text-sm text-yellow-700">Price per Gram: <span id="goldPerGram" class="font-bold">$0.00</span></div>
+                    </div>
+                    <div class="bg-gray-200 p-4 rounded-lg border border-gray-300">
+                        <label class="block text-sm font-medium text-gray-800">Silver Spot (per Troy Oz)</label>
+                        <input type="number" id="silverSpot" value="29.80" class="table-input mt-1">
+                        <div class="mt-2 text-sm text-gray-700">Price per Gram: <span id="silverPerGram" class="font-bold">$0.00</span></div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <label class="block text-sm font-medium text-blue-800">Platinum Spot (per Troy Oz)</label>
+                        <input type="number" id="platinumSpot" value="1050.00" class="table-input mt-1">
+                        <div class="mt-2 text-sm text-blue-700">Price per Gram: <span id="platinumPerGram" class="font-bold">$0.00</span></div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Section 2: Precious Metals Calculator -->
-        <div class="card">
-            <h2>Precious Metals (Jewelry, Scrap, Bullion)</h2>
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead>
-                        <tr>
-                            <th>Description</th>
-                            <th>Weight (g)</th>
-                            <th>Purity</th>
-                            <th>Metal</th>
-                            <th class="text-center">Gross Melt Value</th>
-                            <th>Payout %</th>
-                            <th class="text-center">Customer Offer</th>
-                            <th class="no-print"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="metalsTableBody"></tbody>
-                </table>
-            </div>
-            <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
-                <strong>A Note on Transparency:</strong> To provide you with an accurate cash offer, our Gross Melt Value calculation for gold and silver includes a 5% buffer to cover the essential costs of melting, refining, and converting physical metal back into its pure form. This ensures we can offer you a fair and immediate payout.
-            </div>
-            <div class="mt-4 no-print">
-                <button onclick="addMetalRow()" class="action-btn">Add Metal Item</button>
-            </div>
-        </div>
-
-        <!-- Section 3: Collectibles & Numismatics Calculator -->
-        <div class="card">
-            <h2>Collectibles (Numismatic Coins, etc.)</h2>
-             <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead>
-                        <tr>
-                            <th>Description</th>
-                            <th>Quantity</th>
-                            <th>Condition</th>
-                            <th class="text-center">Total Market Value</th>
-                            <th>Payout %</th>
-                            <th class="text-center">Customer Offer</th>
-                            <th class="no-print"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="collectiblesTableBody"></tbody>
-                </table>
-            </div>
-            <div class="mt-4 no-print">
-                <button onclick="addCollectibleRow()" class="action-btn">Add Collectible Item</button>
-            </div>
-        </div>
-
-        <!-- Section 4: Grand Total Offer -->
-        <div class="card bg-green-50 border-green-200 grand-total-card">
-            <h2 class="border-green-500">Grand Total Offer</h2>
-            <div class="flex flex-col md:flex-row justify-around items-center text-center gap-8 p-6">
-                <div>
-                    <p class="text-lg font-medium text-gray-600">Precious Metals Total</p>
-                    <p id="metalsTotal" class="summary-value">$0.00</p>
+            <div class="card">
+                <h2>Precious Metals (Jewelry, Scrap, Bullion)</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Weight (g)</th>
+                                <th>Purity</th>
+                                <th>Metal</th>
+                                <th class="text-center">Gross Melt Value</th>
+                                <th>Payout %</th>
+                                <th class="text-center">Customer Offer</th>
+                                <th class="no-print"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="metalsTableBody"></tbody>
+                    </table>
                 </div>
-                <div class="text-3xl font-light text-gray-400">+</div>
-                <div>
-                    <p class="text-lg font-medium text-gray-600">Collectibles Total</p>
-                    <p id="collectiblesTotal" class="summary-value">$0.00</p>
+                <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                    <strong>A Note on Transparency:</strong> To provide you with an accurate cash offer, our Gross Melt Value calculation for gold and silver includes a 5% buffer to cover the essential costs of melting, refining, and converting physical metal back into its pure form.
                 </div>
-                 <div class="text-3xl font-light text-gray-400">=</div>
-                <div>
-                    <p class="text-xl font-bold text-green-800">TOTAL CASH OFFER</p>
-                    <p id="grandTotal" class="grand-total">$0.00</p>
+                <div class="mt-4 no-print">
+                    <button onclick="addMetalRow()" class="action-btn">Add Metal Item</button>
                 </div>
             </div>
-        </div>
-        
-        <!-- Print Button -->
-        <div class="text-center no-print">
-            <button onclick="window.print()" class="print-btn">Print Offer to PDF</button>
-        </div>
 
-        <!-- Grand Slam Offer Section -->
+            <div class="card">
+                <h2>Collectibles (Numismatic Coins, etc.)</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Condition</th>
+                                <th class="text-center">Total Market Value</th>
+                                <th>Payout %</th>
+                                <th class="text-center">Customer Offer</th>
+                                <th class="no-print"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="collectiblesTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="mt-4 no-print">
+                    <button onclick="addCollectibleRow()" class="action-btn">Add Collectible Item</button>
+                </div>
+            </div>
+
+            <div class="card bg-green-50 border-green-200 grand-total-card">
+                <h2 class="border-green-500">Grand Total Offer</h2>
+                <div class="flex flex-col md:flex-row justify-around items-center text-center gap-8 p-6">
+                    <div>
+                        <p class="text-lg font-medium text-gray-600">Precious Metals Total</p>
+                        <p id="metalsTotal" class="summary-value">$0.00</p>
+                    </div>
+                    <div class="text-3xl font-light text-gray-400">+</div>
+                    <div>
+                        <p class="text-lg font-medium text-gray-600">Collectibles Total</p>
+                        <p id="collectiblesTotal" class="summary-value">$0.00</p>
+                    </div>
+                    <div class="text-3xl font-light text-gray-400">=</div>
+                    <div>
+                        <p class="text-xl font-bold text-green-800">TOTAL CASH OFFER</p>
+                        <p id="grandTotal" class="grand-total">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center no-print">
+                <button onclick="window.print()" class="print-btn">Print Offer to PDF</button>
+            </div>
+        </section>
+
+        <section id="page-summary" class="space-y-8 hidden">
+            <div class="card">
+                <h2>Deal Summary</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <p class="text-sm text-gray-500">Customer</p>
+                        <p id="summaryCustomer" class="text-lg font-semibold text-gray-800">--</p>
+                        <p id="summaryContact" class="text-sm text-gray-600">--</p>
+                        <p id="summaryStore" class="text-sm text-gray-600">--</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Representative</p>
+                        <p id="summaryRep" class="text-lg font-semibold text-gray-800">--</p>
+                        <p class="text-sm text-gray-600">Date: <span id="summaryDate">--</span></p>
+                    </div>
+                </div>
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <p class="text-xs text-gray-500">Metals Total</p>
+                        <p id="summaryMetalsTotal" class="text-xl font-bold text-gray-800">$0.00</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <p class="text-xs text-gray-500">Collectibles Total</p>
+                        <p id="summaryCollectiblesTotal" class="text-xl font-bold text-gray-800">$0.00</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <p class="text-xs text-green-700">Grand Total Offer</p>
+                        <p id="summaryGrandTotal" class="text-2xl font-extrabold text-green-700">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Metals Breakdown</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Weight (g)</th>
+                                <th>Purity</th>
+                                <th>Metal</th>
+                                <th class="text-center">Offer</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryMetalsTable"></tbody>
+                    </table>
+                </div>
+                <p id="summaryMetalsEmpty" class="text-sm text-gray-500 mt-4">No metal items yet.</p>
+            </div>
+
+            <div class="card">
+                <h2>Collectibles Breakdown</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Condition</th>
+                                <th class="text-center">Offer</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryCollectiblesTable"></tbody>
+                    </table>
+                </div>
+                <p id="summaryCollectiblesEmpty" class="text-sm text-gray-500 mt-4">No collectibles yet.</p>
+            </div>
+        </section>
+
+        <section id="page-crm" class="space-y-8 hidden">
+            <div class="card">
+                <h2>Zoho CRM Push</h2>
+                <p class="text-sm text-gray-600">This app can push the deal summary directly into Zoho CRM using an OAuth access token. For production use, store the token securely or use a proxy service to avoid browser CORS restrictions.</p>
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="zohoAccessToken" placeholder="Zoho OAuth Access Token" class="table-input">
+                    <input type="text" id="zohoApiDomain" value="https://www.zohoapis.com" placeholder="API Domain (e.g. https://www.zohoapis.com)" class="table-input">
+                    <input type="text" id="zohoDealStage" value="Qualification" placeholder="Deal Stage" class="table-input">
+                    <input type="date" id="zohoCloseDate" class="table-input">
+                    <input type="text" id="zohoPipeline" placeholder="Pipeline (optional)" class="table-input">
+                    <input type="text" id="zohoOwnerId" placeholder="Owner ID (optional)" class="table-input">
+                </div>
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <label class="flex items-center gap-2 text-sm text-gray-600">
+                        <input type="checkbox" id="zohoDryRun" class="rounded border-gray-300">
+                        Dry run (preview payload without sending)
+                    </label>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <button onclick="pushToZohoCRM()" class="action-btn">Push Deal to Zoho CRM</button>
+                    <button onclick="previewZohoPayload()" class="secondary-btn">Preview Payload</button>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-sm font-medium text-gray-700">Status</label>
+                    <div id="zohoStatus" class="mt-2 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">Ready to connect.</div>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-sm font-medium text-gray-700">Payload Preview</label>
+                    <pre id="zohoPayloadPreview" class="mt-2 text-xs bg-gray-900 text-green-200 p-4 rounded-lg overflow-x-auto">--</pre>
+                </div>
+            </div>
+        </section>
+
         <div class="card border-t-4 border-yellow-400">
             <div class="text-center">
                 <h2 class="text-3xl font-bold text-gray-800 border-yellow-500">The Gold Standard Guarantee</h2>
@@ -214,7 +342,7 @@
                     <svg class="h-12 w-12 text-green-500 flex-shrink-0 mr-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     <div>
                         <h3 class="text-lg font-semibold">Highest Payout Guarantee</h3>
-                        <p class="mt-1 text-gray-600">Bring us a valid, written offer from any licensed local competitor. We will beat it by 5%. If we can't, **we'll give you a 1oz American Silver Eagle for your time.**</p>
+                        <p class="mt-1 text-gray-600">Bring us a valid, written offer from any licensed local competitor. We will beat it by 5%. If we can't, we'll give you a 1oz American Silver Eagle for your time.</p>
                     </div>
                 </div>
                 <div class="flex items-start">
@@ -226,62 +354,100 @@
                 </div>
             </div>
         </div>
-
     </div>
 
     <script>
         const TROY_OUNCE_IN_GRAMS = 31.1035;
-        const REFINEMENT_BUFFER = 0.95; // 5% buffer
+        const REFINEMENT_BUFFER = 0.95;
+        const DRAFT_STORAGE_KEY = 'buyersheet-draft-v1';
 
         const purityValues = {
             "10K": 0.417, "14K": 0.583, "18K": 0.750, "22K": 0.916, "24K": 0.999,
             ".999 Fine": 0.999, ".925 Sterling": 0.925, ".900 Coin": 0.900, ".800 Coin": 0.800,
-            "Platinum .950": 0.950, "Platinum .900": 0.900,
+            "Platinum .950": 0.950, "Platinum .900": 0.900
         };
 
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('currentDate').valueAsDate = new Date();
-            ['goldSpot', 'silverSpot', 'platinumSpot'].forEach(id => {
-                document.getElementById(id).addEventListener('input', updateAllCalculations);
+            document.getElementById('zohoCloseDate').valueAsDate = new Date();
+
+            const inputIds = [
+                'goldSpot', 'silverSpot', 'platinumSpot',
+                'customerName', 'customerEmail', 'customerPhone',
+                'representativeName', 'storeLocation', 'currentDate'
+            ];
+
+            inputIds.forEach(id => {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.addEventListener('input', updateAllCalculations);
+                }
             });
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', () => setActivePage(button.dataset.page));
+            });
+
             addMetalRow('14K Gold Chains', 25.0, '14K', 'Gold', 85);
             addMetalRow('Sterling Silver Flatware', 150.0, '.925 Sterling', 'Silver', 80);
             addCollectibleRow('1921 Morgan Silver Dollar', 10, 'AU', 28.00, 70);
+
             updateAllCalculations();
         });
+
+        function setActivePage(page) {
+            document.querySelectorAll('section[id^="page-"]').forEach(section => {
+                section.classList.toggle('hidden', section.id !== `page-${page}`);
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                const isActive = button.dataset.page === page;
+                button.classList.toggle('active', isActive);
+                button.classList.toggle('inactive', !isActive);
+            });
+
+            updateSummary();
+        }
 
         function updateAllCalculations() {
             updateSpotPrices();
             calculateAllRows();
+            updateSummary();
+            updateLastUpdated();
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = now.toLocaleString();
         }
 
         function updateSpotPrices() {
-            const goldSpot = parseFloat(document.getElementById('goldSpot').value) || 0;
-            const silverSpot = parseFloat(document.getElementById('silverSpot').value) || 0;
-            const platinumSpot = parseFloat(document.getElementById('platinumSpot').value) || 0;
+            const goldSpot = parseNumber(document.getElementById('goldSpot').value);
+            const silverSpot = parseNumber(document.getElementById('silverSpot').value);
+            const platinumSpot = parseNumber(document.getElementById('platinumSpot').value);
 
-            document.getElementById('goldPerGram').textContent = `$${(goldSpot / TROY_OUNCE_IN_GRAMS).toFixed(2)}`;
-            document.getElementById('silverPerGram').textContent = `$${(silverSpot / TROY_OUNCE_IN_GRAMS).toFixed(2)}`;
-            document.getElementById('platinumPerGram').textContent = `$${(platinumSpot / TROY_OUNCE_IN_GRAMS).toFixed(2)}`;
+            document.getElementById('goldPerGram').textContent = formatCurrency(goldSpot / TROY_OUNCE_IN_GRAMS);
+            document.getElementById('silverPerGram').textContent = formatCurrency(silverSpot / TROY_OUNCE_IN_GRAMS);
+            document.getElementById('platinumPerGram').textContent = formatCurrency(platinumSpot / TROY_OUNCE_IN_GRAMS);
         }
-        
+
         function addMetalRow(desc = '', weight = '', purityKey = '14K', metal = 'Gold', payout = 85) {
             const tableBody = document.getElementById('metalsTableBody');
             const row = tableBody.insertRow();
             row.className = 'metal-row border-b border-gray-200 bg-white hover:bg-gray-50';
-            
-            let purityOptions = Object.keys(purityValues).map(key => `<option value="${key}" ${key === purityKey ? 'selected' : ''}>${key}</option>`).join('');
+
+            const purityOptions = Object.keys(purityValues).map(key => `<option value="${key}" ${key === purityKey ? 'selected' : ''}>${key}</option>`).join('');
             const metalOptions = ['Gold', 'Silver', 'Platinum'].map(m => `<option value="${m}" ${m === metal ? 'selected' : ''}>${m}</option>`).join('');
 
             row.innerHTML = `
                 <td><input type="text" value="${desc}" placeholder="Item Description" class="table-input description"></td>
-                <td><input type="number" value="${weight}" placeholder="g" class="table-input weight" style="width: 80px;"></td>
+                <td><input type="number" value="${weight}" placeholder="g" class="table-input weight" min="0" step="0.01" style="width: 80px;"></td>
                 <td><select class="table-input purity">${purityOptions}</select></td>
                 <td><select class="table-input metal">${metalOptions}</select></td>
                 <td><div class="table-output gross-value">$0.00</div></td>
-                <td><input type="number" value="${payout}" class="table-input payout" style="width: 80px;"></td>
+                <td><input type="number" value="${payout}" class="table-input payout" min="0" max="100" step="0.1" style="width: 80px;"></td>
                 <td><div class="table-output offer font-bold">$0.00</div></td>
-                <td class="no-print"><button onclick="removeRow(this)" class="remove-btn p-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button></td>
+                <td class="no-print"><button onclick="removeRow(this)" class="remove-btn p-2" aria-label="Remove metal item"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button></td>
             `;
             row.querySelectorAll('input, select').forEach(el => el.addEventListener('input', updateAllCalculations));
         }
@@ -293,12 +459,12 @@
 
             row.innerHTML = `
                 <td><input type="text" value="${desc}" placeholder="Item Description" class="table-input description"></td>
-                <td><input type="number" value="${qty}" placeholder="qty" class="table-input quantity" style="width: 80px;"></td>
+                <td><input type="number" value="${qty}" placeholder="qty" class="table-input quantity" min="0" step="1" style="width: 80px;"></td>
                 <td><input type="text" value="${cond}" placeholder="Condition" class="table-input condition"></td>
-                <td><input type="number" value="${fmv}" placeholder="$" class="table-input fmv" style="width: 100px;"></td>
-                <td><input type="number" value="${payout}" class="table-input payout" style="width: 80px;"></td>
+                <td><input type="number" value="${fmv}" placeholder="$" class="table-input fmv" min="0" step="0.01" style="width: 100px;"></td>
+                <td><input type="number" value="${payout}" class="table-input payout" min="0" max="100" step="0.1" style="width: 80px;"></td>
                 <td><div class="table-output offer font-bold">$0.00</div></td>
-                <td class="no-print"><button onclick="removeRow(this)" class="remove-btn p-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button></td>
+                <td class="no-print"><button onclick="removeRow(this)" class="remove-btn p-2" aria-label="Remove collectible item"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button></td>
             `;
             row.querySelectorAll('input').forEach(el => el.addEventListener('input', updateAllCalculations));
         }
@@ -309,65 +475,361 @@
         }
 
         function calculateAllRows() {
-            // Metals
             document.querySelectorAll('.metal-row').forEach(row => {
-                const weight = parseFloat(row.querySelector('.weight').value) || 0;
+                const weight = parseNumber(row.querySelector('.weight').value);
                 const purityKey = row.querySelector('.purity').value;
                 const purityValue = purityValues[purityKey] || 0;
                 const metalType = row.querySelector('.metal').value;
-                const payoutPercent = parseFloat(row.querySelector('.payout').value) || 0;
+                const payoutPercent = parseNumber(row.querySelector('.payout').value);
 
                 const fineWeight = weight * purityValue;
-                
+
                 let spotPerGram = 0;
-                let buffer = 1; // No buffer for platinum
+                let buffer = 1;
                 if (metalType === 'Gold') {
-                    spotPerGram = (parseFloat(document.getElementById('goldSpot').value) || 0) / TROY_OUNCE_IN_GRAMS;
+                    spotPerGram = parseNumber(document.getElementById('goldSpot').value) / TROY_OUNCE_IN_GRAMS;
                     buffer = REFINEMENT_BUFFER;
                 } else if (metalType === 'Silver') {
-                    spotPerGram = (parseFloat(document.getElementById('silverSpot').value) || 0) / TROY_OUNCE_IN_GRAMS;
+                    spotPerGram = parseNumber(document.getElementById('silverSpot').value) / TROY_OUNCE_IN_GRAMS;
                     buffer = REFINEMENT_BUFFER;
                 } else if (metalType === 'Platinum') {
-                    spotPerGram = (parseFloat(document.getElementById('platinumSpot').value) || 0) / TROY_OUNCE_IN_GRAMS;
+                    spotPerGram = parseNumber(document.getElementById('platinumSpot').value) / TROY_OUNCE_IN_GRAMS;
                 }
 
                 const grossValue = fineWeight * spotPerGram * buffer;
-                row.querySelector('.gross-value').textContent = `$${(fineWeight * spotPerGram).toFixed(2)}`;
+                row.querySelector('.gross-value').textContent = formatCurrency(fineWeight * spotPerGram);
 
                 const offer = grossValue * (payoutPercent / 100);
-                row.querySelector('.offer').textContent = `$${offer.toFixed(2)}`;
+                row.querySelector('.offer').textContent = formatCurrency(offer);
             });
 
-            // Collectibles
             document.querySelectorAll('.collectible-row').forEach(row => {
-                const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
-                const fmv = parseFloat(row.querySelector('.fmv').value) || 0;
-                const payoutPercent = parseFloat(row.querySelector('.payout').value) || 0;
+                const quantity = parseNumber(row.querySelector('.quantity').value);
+                const fmv = parseNumber(row.querySelector('.fmv').value);
+                const payoutPercent = parseNumber(row.querySelector('.payout').value);
 
                 const totalFmv = quantity * fmv;
-                // For collectibles, the 'Total Market Value' is now the input, and the offer is calculated from it.
-                // The structure was simplified to remove the intermediate Total FMV display column.
                 const offer = totalFmv * (payoutPercent / 100);
-                row.querySelector('.offer').textContent = `$${offer.toFixed(2)}`;
+                row.querySelector('.offer').textContent = formatCurrency(offer);
             });
+
             updateGrandTotal();
         }
 
         function updateGrandTotal() {
             let metalsTotal = 0;
             document.querySelectorAll('.metal-row .offer').forEach(el => {
-                metalsTotal += parseFloat(el.textContent.replace('$', '')) || 0;
+                metalsTotal += parseCurrency(el.textContent);
             });
-            document.getElementById('metalsTotal').textContent = `$${metalsTotal.toFixed(2)}`;
+            document.getElementById('metalsTotal').textContent = formatCurrency(metalsTotal);
 
             let collectiblesTotal = 0;
             document.querySelectorAll('.collectible-row .offer').forEach(el => {
-                collectiblesTotal += parseFloat(el.textContent.replace('$', '')) || 0;
+                collectiblesTotal += parseCurrency(el.textContent);
             });
-            document.getElementById('collectiblesTotal').textContent = `$${collectiblesTotal.toFixed(2)}`;
+            document.getElementById('collectiblesTotal').textContent = formatCurrency(collectiblesTotal);
 
             const grandTotal = metalsTotal + collectiblesTotal;
-            document.getElementById('grandTotal').textContent = `$${grandTotal.toFixed(2)}`;
+            document.getElementById('grandTotal').textContent = formatCurrency(grandTotal);
+        }
+
+        function updateSummary() {
+            const dealData = collectDealData();
+
+            document.getElementById('summaryCustomer').textContent = dealData.customerName || 'Customer name not set';
+            document.getElementById('summaryContact').textContent = [dealData.customerEmail, dealData.customerPhone].filter(Boolean).join(' • ') || 'No contact info';
+            document.getElementById('summaryStore').textContent = dealData.storeLocation ? `Location: ${dealData.storeLocation}` : 'Location not set';
+            document.getElementById('summaryRep').textContent = dealData.representativeName || 'Representative not set';
+            document.getElementById('summaryDate').textContent = dealData.currentDate || '--';
+
+            document.getElementById('summaryMetalsTotal').textContent = formatCurrency(dealData.metalsTotal);
+            document.getElementById('summaryCollectiblesTotal').textContent = formatCurrency(dealData.collectiblesTotal);
+            document.getElementById('summaryGrandTotal').textContent = formatCurrency(dealData.grandTotal);
+
+            renderSummaryTable('summaryMetalsTable', 'summaryMetalsEmpty', dealData.metals, ['description', 'weight', 'purity', 'metal', 'offer']);
+            renderSummaryTable('summaryCollectiblesTable', 'summaryCollectiblesEmpty', dealData.collectibles, ['description', 'quantity', 'condition', 'offer']);
+        }
+
+        function renderSummaryTable(tableId, emptyId, rows, columns) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = '';
+            const emptyMessage = document.getElementById(emptyId);
+            if (!rows.length) {
+                emptyMessage.classList.remove('hidden');
+                return;
+            }
+            emptyMessage.classList.add('hidden');
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-gray-200';
+                tr.innerHTML = columns.map(col => `<td>${row[col]}</td>`).join('');
+                table.appendChild(tr);
+            });
+        }
+
+        function collectDealData() {
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerEmail = document.getElementById('customerEmail').value.trim();
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            const representativeName = document.getElementById('representativeName').value.trim();
+            const storeLocation = document.getElementById('storeLocation').value.trim();
+            const currentDate = document.getElementById('currentDate').value;
+
+            const metals = Array.from(document.querySelectorAll('.metal-row')).map(row => {
+                const description = row.querySelector('.description').value.trim();
+                const weight = parseNumber(row.querySelector('.weight').value);
+                const purity = row.querySelector('.purity').value;
+                const metal = row.querySelector('.metal').value;
+                const offer = parseCurrency(row.querySelector('.offer').textContent);
+                return {
+                    description: description || 'Metal item',
+                    weight: `${weight.toFixed(2)} g`,
+                    purity,
+                    metal,
+                    offer: formatCurrency(offer)
+                };
+            });
+
+            const collectibles = Array.from(document.querySelectorAll('.collectible-row')).map(row => {
+                const description = row.querySelector('.description').value.trim();
+                const quantity = parseNumber(row.querySelector('.quantity').value);
+                const condition = row.querySelector('.condition').value.trim();
+                const offer = parseCurrency(row.querySelector('.offer').textContent);
+                return {
+                    description: description || 'Collectible item',
+                    quantity: `${quantity.toFixed(0)}`,
+                    condition: condition || 'Condition not set',
+                    offer: formatCurrency(offer)
+                };
+            });
+
+            const metalsTotal = parseCurrency(document.getElementById('metalsTotal').textContent);
+            const collectiblesTotal = parseCurrency(document.getElementById('collectiblesTotal').textContent);
+            const grandTotal = parseCurrency(document.getElementById('grandTotal').textContent);
+
+            return {
+                customerName,
+                customerEmail,
+                customerPhone,
+                representativeName,
+                storeLocation,
+                currentDate,
+                metals,
+                collectibles,
+                metalsTotal,
+                collectiblesTotal,
+                grandTotal
+            };
+        }
+
+        function saveDraft() {
+            const dealData = collectDealData();
+            const metalsRows = Array.from(document.querySelectorAll('.metal-row')).map(row => ({
+                description: row.querySelector('.description').value,
+                weight: row.querySelector('.weight').value,
+                purity: row.querySelector('.purity').value,
+                metal: row.querySelector('.metal').value,
+                payout: row.querySelector('.payout').value
+            }));
+            const collectiblesRows = Array.from(document.querySelectorAll('.collectible-row')).map(row => ({
+                description: row.querySelector('.description').value,
+                quantity: row.querySelector('.quantity').value,
+                condition: row.querySelector('.condition').value,
+                fmv: row.querySelector('.fmv').value,
+                payout: row.querySelector('.payout').value
+            }));
+
+            const payload = {
+                dealData,
+                metalsRows,
+                collectiblesRows,
+                spotPrices: {
+                    goldSpot: document.getElementById('goldSpot').value,
+                    silverSpot: document.getElementById('silverSpot').value,
+                    platinumSpot: document.getElementById('platinumSpot').value
+                }
+            };
+
+            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+            showStatus('Draft saved locally.');
+        }
+
+        function loadDraft() {
+            const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+            if (!raw) {
+                showStatus('No saved draft found.');
+                return;
+            }
+
+            const payload = JSON.parse(raw);
+            const { dealData, metalsRows, collectiblesRows, spotPrices } = payload;
+
+            document.getElementById('customerName').value = dealData.customerName || '';
+            document.getElementById('customerEmail').value = dealData.customerEmail || '';
+            document.getElementById('customerPhone').value = dealData.customerPhone || '';
+            document.getElementById('representativeName').value = dealData.representativeName || '';
+            document.getElementById('storeLocation').value = dealData.storeLocation || '';
+            document.getElementById('currentDate').value = dealData.currentDate || '';
+
+            document.getElementById('goldSpot').value = spotPrices?.goldSpot ?? 2350.5;
+            document.getElementById('silverSpot').value = spotPrices?.silverSpot ?? 29.8;
+            document.getElementById('platinumSpot').value = spotPrices?.platinumSpot ?? 1050.0;
+
+            document.getElementById('metalsTableBody').innerHTML = '';
+            metalsRows.forEach(row => addMetalRow(row.description, row.weight, row.purity, row.metal, row.payout));
+
+            document.getElementById('collectiblesTableBody').innerHTML = '';
+            collectiblesRows.forEach(row => addCollectibleRow(row.description, row.quantity, row.condition, row.fmv, row.payout));
+
+            updateAllCalculations();
+            showStatus('Draft loaded.');
+        }
+
+        function clearDraft() {
+            localStorage.removeItem(DRAFT_STORAGE_KEY);
+            showStatus('Draft cleared.');
+        }
+
+        function showStatus(message) {
+            const statusEl = document.getElementById('zohoStatus');
+            if (statusEl) {
+                statusEl.textContent = message;
+            }
+        }
+
+        function buildZohoPayload() {
+            const dealData = collectDealData();
+            const dealName = `${dealData.customerName || 'New Deal'} - ${dealData.currentDate || new Date().toLocaleDateString()}`;
+            const descriptionLines = [
+                `Representative: ${dealData.representativeName || 'Not set'}`,
+                `Location: ${dealData.storeLocation || 'Not set'}`,
+                `Metals Total: ${formatCurrency(dealData.metalsTotal)}`,
+                `Collectibles Total: ${formatCurrency(dealData.collectiblesTotal)}`,
+                `Grand Total: ${formatCurrency(dealData.grandTotal)}`,
+                `Metals Items: ${dealData.metals.map(item => `${item.description} (${item.offer})`).join('; ') || 'None'}`,
+                `Collectibles Items: ${dealData.collectibles.map(item => `${item.description} (${item.offer})`).join('; ') || 'None'}`
+            ];
+
+            const dealPayload = {
+                data: [
+                    {
+                        Deal_Name: dealName,
+                        Stage: document.getElementById('zohoDealStage').value || 'Qualification',
+                        Amount: dealData.grandTotal,
+                        Closing_Date: document.getElementById('zohoCloseDate').value || dealData.currentDate,
+                        Description: descriptionLines.join('\n')
+                    }
+                ]
+            };
+
+            const pipeline = document.getElementById('zohoPipeline').value.trim();
+            if (pipeline) {
+                dealPayload.data[0].Pipeline = pipeline;
+            }
+
+            const ownerId = document.getElementById('zohoOwnerId').value.trim();
+            if (ownerId) {
+                dealPayload.data[0].Owner = { id: ownerId };
+            }
+
+            const contactPayload = {
+                data: [
+                    {
+                        Last_Name: dealData.customerName || 'New Buyer',
+                        Email: dealData.customerEmail || undefined,
+                        Phone: dealData.customerPhone || undefined,
+                        Description: 'Created from Gold Standard Buyers App'
+                    }
+                ]
+            };
+
+            return { dealPayload, contactPayload, dealData };
+        }
+
+        async function pushToZohoCRM() {
+            const token = document.getElementById('zohoAccessToken').value.trim();
+            const apiDomain = document.getElementById('zohoApiDomain').value.trim();
+            const dryRun = document.getElementById('zohoDryRun').checked;
+
+            if (!token) {
+                showStatus('Please enter a Zoho access token.');
+                return;
+            }
+
+            const { dealPayload, contactPayload, dealData } = buildZohoPayload();
+            document.getElementById('zohoPayloadPreview').textContent = JSON.stringify({ dealPayload, contactPayload }, null, 2);
+
+            if (dryRun) {
+                showStatus('Dry run enabled. Payload preview updated without sending.');
+                return;
+            }
+
+            showStatus('Connecting to Zoho CRM...');
+
+            try {
+                let contactId = null;
+                if (dealData.customerName || dealData.customerEmail || dealData.customerPhone) {
+                    const contactResponse = await fetch(`${apiDomain}/crm/v2/Contacts`, {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Zoho-oauthtoken ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(contactPayload)
+                    });
+
+                    const contactResult = await contactResponse.json();
+                    if (!contactResponse.ok) {
+                        throw new Error(contactResult?.data?.[0]?.message || 'Unable to create contact.');
+                    }
+                    contactId = contactResult?.data?.[0]?.details?.id || null;
+                }
+
+                if (contactId) {
+                    dealPayload.data[0].Contact_Name = { id: contactId };
+                }
+
+                const dealResponse = await fetch(`${apiDomain}/crm/v2/Deals`, {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Zoho-oauthtoken ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dealPayload)
+                });
+
+                const dealResult = await dealResponse.json();
+                if (!dealResponse.ok) {
+                    throw new Error(dealResult?.data?.[0]?.message || 'Unable to create deal.');
+                }
+
+                const dealId = dealResult?.data?.[0]?.details?.id || 'Unknown';
+                showStatus(`Success! Deal created with ID: ${dealId}.`);
+            } catch (error) {
+                showStatus(`Zoho error: ${error.message}. If you see CORS issues, use a backend proxy.`);
+            }
+        }
+
+        function previewZohoPayload() {
+            const { dealPayload, contactPayload } = buildZohoPayload();
+            document.getElementById('zohoPayloadPreview').textContent = JSON.stringify({ dealPayload, contactPayload }, null, 2);
+            showStatus('Payload preview refreshed.');
+        }
+
+        function formatCurrency(amount) {
+            return `$${(Number(amount) || 0).toFixed(2)}`;
+        }
+
+        function parseNumber(value) {
+            const parsed = Number.parseFloat(value);
+            if (Number.isNaN(parsed) || parsed < 0) {
+                return 0;
+            }
+            return parsed;
+        }
+
+        function parseCurrency(text) {
+            return parseNumber(text.replace(/[^0-9.-]+/g, ''));
         }
     </script>
 </body>
